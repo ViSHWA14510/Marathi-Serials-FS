@@ -79,7 +79,7 @@ async def start(bot: Client, cmd: Message):
             reply_markup=InlineKeyboardMarkup(
                 [
                     [
-                        InlineKeyboardButton("Updates Channel", url="https://t.me/VM_MARATHI_MOVIES")
+                        InlineKeyboardButton("Updates Channel", url="https://t.me/Marathi_Serialsx")
                     ],
                     [
                         InlineKeyboardButton("About Bot 🤖", callback_data="aboutbot"),
@@ -87,8 +87,8 @@ async def start(bot: Client, cmd: Message):
                         InlineKeyboardButton("Close 🚪", callback_data="closeMessage")
                     ],
                     [
-                        InlineKeyboardButton("🌐 Support Group", url="https://t.me/iTS_ViSHWA14"),
-                        InlineKeyboardButton("🧑🏻‍💻 Devloper", url="https://t.me/iTS_ViSHWA14")
+                        InlineKeyboardButton("🌐 Support Group", url="https://t.me/Marathi_Tv_Serials_Bot"),
+                        InlineKeyboardButton("🧑🏻‍💻 Devloper", url="https://t.me/Marathi_Tv_Serials_Bot")
                     ]
                 ]
             )
