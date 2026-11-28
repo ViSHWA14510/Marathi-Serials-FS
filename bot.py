@@ -221,12 +221,12 @@ async def sts(_, m: Message):
     disk = psutil.disk_usage("/")
     await m.reply_text(
         text=(
-            f"**Total Users in DB:** `{total_users}`\n"
-            f"**Uptime:** `{uptime}`\n"
-            f"**Load (1/5/15 min):** `{load}`\n"
-            f"**Total Disk:** `{get_readable_size(disk.total)}`\n"
-            f"**Used Disk:** `{get_readable_size(disk.used)}`\n"
-            f"**Free Disk:** `{get_readable_size(disk.free)}`"
+            f"👥 **Total Users in DB:** `{total_users}`\n"
+            f"⏱ **Uptime:** `{uptime}`\n"
+            f"📈 **Load (1/5/15 min):** `{load}`\n"
+            f"💾 **Total Disk:** `{get_readable_size(disk.total)}`\n"
+            f"📦 **Used Disk:** `{get_readable_size(disk.used)}`\n"
+            f"🆓 **Free Disk:** `{get_readable_size(disk.free)}`"
         ),
         quote=True
     )
