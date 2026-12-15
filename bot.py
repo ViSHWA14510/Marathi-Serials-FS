@@ -5,14 +5,17 @@ import sys
 import time
 import psutil
 import asyncio
+import json
 import traceback
+from datetime import datetime
 from binascii import (
     Error
 )
 from pyrogram import (
     Client,
     enums,
-    filters
+    filters,
+    idle
 )
 from pyrogram.errors import (
     UserNotParticipant,
@@ -43,6 +46,7 @@ from handlers.save_media import (
 
 MediaList = {}
 BOT_START_TIME = time.time()
+RESTART_FILE = "restart.json"
 
 Bot = Client(
     name=Config.BOT_USERNAME,
@@ -234,7 +238,13 @@ async def sts(_, m: Message):
 
 @Bot.on_message(filters.private & filters.command("restart") & filters.user(Config.BOT_OWNER))
 async def restart_bot(bot: Client, m: Message):
-    await m.reply_text("🔄 **Restarting bot...**", quote=True)
+    sent = await m.reply_text("🔄 **Restarting bot...**", quote=True)
+    # remember this message so it can be edited after the bot is back online
+    try:
+        with open(RESTART_FILE, "w") as f:
+            json.dump({"chat_id": sent.chat.id, "message_id": sent.id}, f)
+    except Exception:
+        traceback.print_exc()
     await asyncio.sleep(1)
     os.execl(sys.executable, sys.executable, *sys.argv)
 
@@ -514,4 +524,48 @@ async def button(bot: Client, cmd: CallbackQuery):
     except QueryIdInvalid: pass
 
 
-Bot.run()
+async def notify_restart():
+    """Tell the owner (and log channel) that the bot is up and running."""
+    text = (
+        "✅ **Bot Restarted Successfully!**\n\n"
+        f"🕒 **Time:** `{datetime.now().strftime('%d-%b-%Y %I:%M:%S %p')}`"
+    )
+    owner_notified = False
+
+    # If the restart came from /restart, edit the "Restarting..." message
+    if os.path.exists(RESTART_FILE):
+        try:
+            with open(RESTART_FILE) as f:
+                data = json.load(f)
+            await Bot.edit_message_text(data["chat_id"], data["message_id"], text)
+            owner_notified = True
+        except Exception:
+            traceback.print_exc()
+        finally:
+            try:
+                os.remove(RESTART_FILE)
+            except OSError:
+                pass
+
+    # Otherwise (crash / redeploy / manual restart) send a fresh message
+    if not owner_notified:
+        try:
+            await Bot.send_message(Config.BOT_OWNER, text)
+        except Exception:
+            traceback.print_exc()
+
+    # Always post to the log channel too
+    try:
+        await Bot.send_message(Config.LOG_CHANNEL, text)
+    except Exception:
+        traceback.print_exc()
+
+
+async def main_runner():
+    await Bot.start()
+    await notify_restart()
+    await idle()
+    await Bot.stop()
+
+
+Bot.run(main_runner())
